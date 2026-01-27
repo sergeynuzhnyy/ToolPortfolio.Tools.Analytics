@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>default</LangVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <DebugType>None</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <OutputPath>..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.App\bin\Debug\ToolPortfolio\plugins\$(AssemblyName)\</OutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.Tool\ToolPortfolio.Tool.csproj" />
+
+        <ProjectReference Include="..\ToolPortfolio.Tool.AsfToPortfolio\ToolPortfolio.Tool.AsfToPortfolio.csproj"/>
+        <ProjectReference Include="..\ToolPortfolio.Tool.UI.AsfToPortfolio\ToolPortfolio.Tool.UI.AsfToPortfolio.csproj"/>
+    </ItemGroup>
+
+</Project>

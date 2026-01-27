@@ -1,0 +1,69 @@
+﻿<UserControl x:Class="ToolPortfolio.Tool.UI.ScheduledBalance.Views.ScheduledBalanceView" 
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+             xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.ScheduledBalance.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+            
+             IsEnabled="{Binding !IsBusy}"
+             Classes="m-2">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+    </UserControl.Styles>
+
+    <Design.DataContext>
+        <viewModels:ScheduledBalanceViewModel />
+    </Design.DataContext>
+    
+    <Panel>
+        <StackPanel Grid.IsSharedSizeScope="True">
+            <c:ToolTextBox Classes="m-2" 
+                           Title="Username" 
+                           Watermark="Username for connect to SQL Database"
+                           Text="{Binding Username}" />
+            
+            <c:ToolTextBox Classes="m-2" 
+                           Title="Password" 
+                           IsPassword="True" 
+                           Watermark="Password for connect to SQL Database"
+                           Text="{Binding Password}" />
+
+            <c:ToolFolderPicker Classes="m-2"
+                                Title="Folder result"
+                                Watermark="Folder to save result"
+                                ButtonText="Select"
+                                ToolFolderInfo="{Binding ResultToolFolder}"
+                                Command="{Binding SelectSaveFolderCommand}" />
+
+            <Grid Classes="m-2" ColumnDefinitions="* Auto *">
+                <Separator Grid.Column="0" />
+                <TextBlock Grid.Column="1" Text="Optional Fields"></TextBlock>
+                <Separator Grid.Column="2" />
+            </Grid>
+            
+            <c:ToolDatePicker Classes="m-2"
+                              Title="Cutoff Date"
+                              SelectedDate="{Binding CutoffDate, Converter={StaticResource DateTimeOffsetConverter}}" />
+
+            <Panel Classes="m-2">
+                <Separator />
+            </Panel>
+
+            <StackPanel Classes="m-2 ha-r o-h">
+                <Button Classes="mr-2 p-2"
+                        Content="Validate"
+                        Command="{Binding ValidateCommand}" />
+                <Button Classes="mr-2 p-2"
+                        Content="Clear all"
+                        Command="{Binding ClearAllCommand}" />
+                <Button Classes="accent p-2"
+                        Content="Submit"
+                        Command="{Binding SubmitCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Panel>
+    
+</UserControl>

@@ -1,0 +1,119 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:components="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+        xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.ExcelComparer.ViewModels"
+        xmlns:views="clr-namespace:ToolPortfolio.Tool.UI.ExcelComparer.Views"
+        xmlns:models="clr-namespace:ToolPortfolio.Tool.ExcelComparer.Models;assembly=ToolPortfolio.Tool.ExcelComparer"
+        xmlns:contracts="clr-namespace:ToolPortfolio.Contracts.Models;assembly=ToolPortfolio.Contracts"
+        xmlns:components1="clr-namespace:ToolPortfolio.Tool.UI.ExcelComparer.Components"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ToolPortfolio.Tool.UI.ExcelComparer.Views.ExcelComparerTemplateView"
+
+        Width="800" Height="500" MinWidth="800" MinHeight="500"
+        Title="Comparison Template"
+        WindowStartupLocation="CenterOwner"
+
+        TransparencyLevelHint="AcrylicBlur"
+        Background="Transparent"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        SystemDecorations="BorderOnly">
+
+    <Window.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Components/ToolBusyContainer.axaml" />
+    </Window.Styles>
+
+    <Design.DataContext>
+        <viewModels:ExcelComparerTemplateViewModel />
+    </Design.DataContext>
+
+
+    <components:ToolBusyContainer IsBusy="{Binding IsBusyExcelToolFile}"
+                                  BusyText="Loading Excel File..."
+                                  Width="250"
+                                  Height="40">
+        <Panel>
+            <ExperimentalAcrylicBorder IsHitTestVisible="False">
+                <ExperimentalAcrylicBorder.Material>
+                    <ExperimentalAcrylicMaterial
+                        BackgroundSource="Digger"
+                        TintColor="{DynamicResource TintColor}"
+                        TintOpacity="1"
+                        MaterialOpacity="0.65" />
+                </ExperimentalAcrylicBorder.Material>
+            </ExperimentalAcrylicBorder>
+
+            <Panel Classes="m-2">
+
+                <DockPanel Grid.IsSharedSizeScope="True">
+                    <DockPanel DockPanel.Dock="Top">
+                        <Border DockPanel.Dock="Right" Classes="panel shadow m-2 p-2">
+                            <StackPanel Classes="o-h" Spacing="8">
+                                <HyperlinkButton ToolTip.Tip="Check"
+                                                 Command="{Binding SubmitCommand}"
+                                                 CommandParameter="{Binding $parent[views:ExcelComparerTemplateView]}">
+                                    <PathIcon Data="{StaticResource Check}" />
+                                </HyperlinkButton>
+
+                                <HyperlinkButton ToolTip.Tip="Close"
+                                                 Command="{Binding CancelCommand}"
+                                                 CommandParameter="{Binding $parent[views:ExcelComparerTemplateView]}">
+                                    <PathIcon Data="{StaticResource Close1}" />
+                                </HyperlinkButton>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="panel shadow m-2 p-2" PointerPressed="OnTitleBarPointerPressed">
+                            <TextBlock Classes="m-2 va-c h5" Text="Excel Comparer Template" />
+                        </Border>
+                    </DockPanel>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Classes="panel shadow m-2 p-2">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <components:ToolFilePicker Grid.Column="0" 
+                                                               x:Name="FilePicker" 
+                                                               Classes="m-2"
+                                                               Title="Excel File"
+                                                               Watermark="Excel file for uploading worksheets"
+                                                               ButtonText="Select"
+                                                               VisiblePasswordBlock="True"
+                                                               ToolFileInfo="{Binding ExcelToolFile}"
+                                                               Command="{Binding SelectExcelFileCommand}" />
+                                    <Button Grid.Column="1"
+                                            Classes="mr-2 mv-2 ha-s hca-c vca-c"
+                                            Height="{Binding #FilePicker.ActualRect.Height, Mode=OneWay}"
+                                            Content="Load"
+                                            Command="{Binding LoadWorkbookCommand}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="panel shadow m-2 p-2">
+                                <components:ToolTextBox Classes="m-2" 
+                                                        Title="Template Name"
+                                                        Watermark="Template Name"
+                                                        Text="{Binding Name}" />
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding WorksheetsViewModel.Worksheets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Classes="panel shadow m-2 p-2">
+                                            <components1:ToolWorksheet ExcelWorksheet="{Binding .}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Panel>
+        </Panel>
+    </components:ToolBusyContainer>
+
+</Window>

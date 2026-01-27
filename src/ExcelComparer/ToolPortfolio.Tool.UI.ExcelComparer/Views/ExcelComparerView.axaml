@@ -1,0 +1,216 @@
+﻿<UserControl x:Class="ToolPortfolio.Tool.UI.ExcelComparer.Views.ExcelComparerView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:c="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+             xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.ExcelComparer.ViewModels"
+             xmlns:components="clr-namespace:ToolPortfolio.Tool.UI.ExcelComparer.Components"
+             Classes="m-2" x:DataType="viewModels:ExcelComparerViewModel">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    </UserControl.Styles>
+
+    <Design.DataContext>
+        <viewModels:ExcelComparerViewModel />
+    </Design.DataContext>
+
+    <Panel>
+        <StackPanel Grid.IsSharedSizeScope="True">
+            <c:ToolFilePicker Classes="m-2"
+                              Title="First Tape"
+                              Watermark="First Tape excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding Excel1ToolFile}"
+                              Command="{Binding SelectFirstTapeFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Second Tape"
+                              Watermark="Second Tape excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding Excel2ToolFile}"
+                              Command="{Binding SelectSecondTapeFileCommand}" />
+
+            <c:ToolFolderPicker Classes="m-2"
+                                Title="Folder result"
+                                Watermark="Folder to save result"
+                                ButtonText="Select"
+                                ToolFolderInfo="{Binding ResultToolFolder}"
+                                Command="{Binding SelectSaveFolderCommand}" />
+
+            <Grid Classes="m-2" ColumnDefinitions="* Auto *">
+                <Separator Grid.Column="0" />
+                <TextBlock Grid.Column="1" Text="Comparator settings"></TextBlock>
+                <Separator Grid.Column="2" />
+            </Grid>
+
+            <Panel Classes="m-2">
+                <Grid RowDefinitions="Auto,Auto">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Classes="h6 mr-2 va-c"
+                               Text="Parameters" />
+                    
+                    <WrapPanel Grid.Row="0" Grid.Column="1"
+                               Classes="o-h">
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding CompareOnlyScheme}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding CompareOnlyScheme}"
+                                              Content="Only Scheme"
+                                              ToolTip.Tip="Compare only worksheets and columns" />
+                            </Border>
+                        </Border>
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding IgnoreCase}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding IgnoreCase}"
+                                              Content="Ignore Case"
+                                              ToolTip.Tip="For example, if “Ignore case” is enabled, then “Loan ID” will be equal to “loan id”" />
+                            </Border>
+                        </Border>
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding IgnoreMissingWorksheets}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding IgnoreMissingWorksheets}"
+                                              Content="Ignore Missing Worksheets"
+                                              ToolTip.Tip="If “Ignore Missing Worksheets” is disabled, an exception will be thrown" />
+                            </Border>
+                        </Border>
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding IgnoreOrderWorksheets}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding IgnoreOrderWorksheets}"
+                                              Content="Ignore Order Worksheets"
+                                              ToolTip.Tip="If “Ignore Order Worksheets” is disabled, an exception will be thrown" />
+                            </Border>
+                        </Border>
+
+                        <!-- <Border Classes="rounded-2 m-2" -->
+                        <!--         Classes.shadow="{Binding IgnoreMissingColumns}"> -->
+                        <!--     <Border Classes="rounded-2" ClipToBounds="True"> -->
+                        <!--         <ToggleButton Classes="p-2" -->
+                        <!--                       IsChecked="{Binding IgnoreMissingColumns}" -->
+                        <!--                       Content="Ignore Missing Columns" -->
+                        <!--                       ToolTip.Tip="If “Ignore Missing Columns” is disabled, an exception will be thrown" /> -->
+                        <!--     </Border> -->
+                        <!-- </Border> -->
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding IgnoreOrderColumns}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding IgnoreOrderColumns}"
+                                              Content="Ignore Order Columns"
+                                              ToolTip.Tip="If “Ignore Order Columns” is disabled, an exception will be thrown" />
+                            </Border>
+                        </Border>
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding IgnoreMissingValues}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding IgnoreMissingValues}"
+                                              Content="Ignore Missing Values"
+                                              ToolTip.Tip="If “Ignore Missing Values” is disabled, an exception will be thrown" />
+                            </Border>
+                        </Border>
+
+                        <Border Classes="rounded-2 m-2"
+                                Classes.shadow="{Binding IgnoreOrderValues}">
+                            <Border Classes="rounded-2" ClipToBounds="True">
+                                <ToggleButton Classes="p-2"
+                                              IsChecked="{Binding IgnoreOrderValues}"
+                                              Content="Ignore Order Values"
+                                              ToolTip.Tip="If “Ignore Order Values” is disabled, an exception will be thrown" />
+                            </Border>
+                        </Border>
+                    </WrapPanel>
+                </Grid>
+            </Panel>
+
+            <c:ToolComboBox Classes="m-2"
+                            Title="Comparison Template"
+                            PlaceholderText="Template Comparer"
+                            SelectedItem="{Binding TemplateComparer, Mode=TwoWay}"
+                            ItemsSource="{Binding TemplateComparer,
+                                                                         Converter={StaticResource EnumToArrayConverter},
+                                                                         Mode=OneTime}" />
+
+            <Grid x:Name="GridCustomTemplates" 
+                  Classes="m-2"
+                  ColumnDefinitions="*, Auto" 
+                  Tag="{Binding TemplateComparer}">
+                <Grid.Styles>
+                    <Style Selector="Grid#GridCustomTemplates">
+                        <Setter Property="IsVisible" Value="False" />
+                    </Style>
+                    <Style Selector="Grid#GridCustomTemplates[Tag=Custom]">
+                        <Setter Property="IsVisible" Value="True" />
+                    </Style>
+                </Grid.Styles>
+                
+                <c:ToolComboBox Grid.Column="0"
+                                x:Name="ComboBoxCustomTemplates"
+                                PlaceholderText="Select a comparison template or create a new one"
+                                SelectedItem="{Binding Template}"
+                                ItemsSource="{Binding Templates}" />
+                <StackPanel Grid.Column="1" Classes="o-h va-t">
+                    <HyperlinkButton Classes="p-2 ml-1" ToolTip.Tip="Add"
+                                     Height="{Binding #ComboBoxCustomTemplates.ActualRect.Height, Mode=OneWay}"
+                                     Width="{Binding #ComboBoxCustomTemplates.ActualRect.Height, Mode=OneWay}"
+                                     Command="{Binding AddTemplateCommand}">
+                        <PathIcon Data="{StaticResource Add}" />
+                    </HyperlinkButton>
+                    <HyperlinkButton Classes="p-2 ml-1" ToolTip.Tip="Edit"
+                                     Height="{Binding #ComboBoxCustomTemplates.ActualRect.Height, Mode=OneWay}"
+                                     Width="{Binding #ComboBoxCustomTemplates.ActualRect.Height, Mode=OneWay}"
+                                     Command="{Binding EditTemplateCommand}"
+                                     CommandParameter="{Binding Template}">
+                        <PathIcon Data="{StaticResource Edit}" />
+                    </HyperlinkButton>
+                    <HyperlinkButton Classes="p-2 ml-1" ToolTip.Tip="Delete"
+                                     Height="{Binding #ComboBoxCustomTemplates.ActualRect.Height, Mode=OneWay}"
+                                     Width="{Binding #ComboBoxCustomTemplates.ActualRect.Height, Mode=OneWay}"
+                                     Command="{Binding DeleteTemplateCommand}"
+                                     CommandParameter="{Binding Template}">
+                        <PathIcon Data="{StaticResource Delete}" />
+                    </HyperlinkButton>
+                </StackPanel>
+            </Grid>
+
+            <Panel Classes="m-2">
+                <Separator />
+            </Panel>
+
+            <StackPanel Classes="m-2 ha-r o-h">
+                <Button Classes="mr-2 p-2"
+                        Content="Validate"
+                        Command="{Binding ValidateCommand}" />
+                <Button Classes="mr-2 p-2"
+                        Content="Clear all"
+                        Command="{Binding ClearAllCommand}" />
+                <Button Classes="accent p-2"
+                        Content="Submit"
+                        Command="{Binding SubmitCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Panel>
+</UserControl>

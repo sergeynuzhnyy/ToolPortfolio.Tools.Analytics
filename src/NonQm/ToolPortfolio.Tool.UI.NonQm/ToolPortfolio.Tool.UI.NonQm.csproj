@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>default</LangVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <DebugType>None</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <CustomOutputDir>$(SolutionDir)Release\ToolPortfolio\</CustomOutputDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Avalonia" Version="11.3.10" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.Tool\ToolPortfolio.Tool.csproj" />
+        <ProjectReference Include="..\ToolPortfolio.Tool.NonQm\ToolPortfolio.Tool.NonQm.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="data\geomap.min.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+    <Target Name="MovePlugins" AfterTargets="Publish">
+        <ItemGroup>
+            <PluginAssemblies Include="$(CustomOutputDir)$(AssemblyName).dll" />
+        </ItemGroup>
+
+        <MakeDir Directories="$(CustomOutputDir)plugins\" />
+
+        <Copy SourceFiles="@(PluginAssemblies)" DestinationFolder="$(CustomOutputDir)plugins\" />
+        <Delete Files="@(PluginAssemblies)" />
+    </Target>
+
+</Project>

@@ -1,0 +1,54 @@
+﻿<UserControl x:Class="ToolPortfolio.Tool.UI.TapeComparer.Views.TapeComparerView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+            
+             xmlns:c="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+             xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.TapeComparer.ViewModels"
+             Classes="m-2" x:DataType="viewModels:TapeComparerViewModel">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+    </UserControl.Styles>
+
+    <Panel>
+        <StackPanel Grid.IsSharedSizeScope="True">
+            <c:ToolFilePicker Classes="m-2"
+                              Title="First Tape"
+                              Watermark="First Tape excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding Tape1ToolFile}"
+                              Command="{Binding SelectFirstTapeFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Second Tape"
+                              Watermark="Second Tape excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding Tape2ToolFile}"
+                              Command="{Binding SelectSecondTapeFileCommand}" />
+
+            <c:ToolFolderPicker Classes="m-2"
+                                Title="Folder result"
+                                Watermark="Folder to save result"
+                                ButtonText="Select"
+                                ToolFolderInfo="{Binding ResultToolFolder}"
+                                Command="{Binding SelectSaveFolderCommand}" />
+
+            <StackPanel Classes="m-2 ha-r o-h">
+                <Button Classes="mr-2 p-2"
+                        Content="Validate"
+                        Command="{Binding ValidateCommand}" />
+                <Button Classes="mr-2 p-2"
+                        Content="Clear all"
+                        Command="{Binding ClearAllCommand}" />
+                <Button Classes="accent p-2"
+                        Content="Submit"
+                        Command="{Binding SubmitCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Panel>
+</UserControl>

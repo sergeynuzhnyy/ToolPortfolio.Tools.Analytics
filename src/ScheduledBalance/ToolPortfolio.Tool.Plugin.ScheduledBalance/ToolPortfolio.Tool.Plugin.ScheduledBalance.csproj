@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>default</LangVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <DebugType>None</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <OutputPath>..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.App\bin\Debug\ToolPortfolio\plugins\$(AssemblyName)\</OutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.Tool\ToolPortfolio.Tool.csproj" />
+
+        <ProjectReference Include="..\ToolPortfolio.Tool.ScheduledBalance\ToolPortfolio.Tool.ScheduledBalance.csproj"/>
+        <ProjectReference Include="..\ToolPortfolio.Tool.UI.ScheduledBalance\ToolPortfolio.Tool.UI.ScheduledBalance.csproj"/>
+        <ProjectReference Include="..\ToolPortfolio.Tool.Infrastructure.ScheduledBalance\ToolPortfolio.Tool.Infrastructure.ScheduledBalance.csproj"/>
+    </ItemGroup>
+
+</Project>

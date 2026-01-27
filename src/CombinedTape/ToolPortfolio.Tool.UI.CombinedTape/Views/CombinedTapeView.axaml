@@ -1,0 +1,112 @@
+﻿<UserControl x:Class="ToolPortfolio.Tool.UI.CombinedTape.Views.CombinedTapeView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:ToolPortfolio.Tool.UI.CombinedTape.ViewModels"
+             xmlns:c="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+             xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.CombinedTape.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             IsEnabled="{Binding !IsBusy}"
+             Classes="m-2">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+    </UserControl.Styles>
+
+    <Design.DataContext>
+        <viewModels:CombinedTapeViewModel />
+    </Design.DataContext>
+
+    <Panel>
+        <StackPanel Grid.IsSharedSizeScope="True">
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Maxwell report"
+                              Watermark="Maxwell report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding MaxwellToolFile}"
+                              Command="{Binding SelectMaxwellFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Mission report"
+                              Watermark="Mission report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding MissionToolFile}"
+                              Command="{Binding SelectMissionFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Opus report"
+                              Watermark="Opus report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding OpusToolFile}"
+                              Command="{Binding SelectOpusFileCommand}" />
+
+            <c:ToolFolderPicker Classes="m-2"
+                                Title="Folder result"
+                                Watermark="Folder to save result"
+                                ButtonText="Select"
+                                ToolFolderInfo="{Binding ResultToolFolder}"
+                                Command="{Binding SelectSaveFolderCommand}" />
+
+            <Grid Classes="m-2" ColumnDefinitions="* Auto *">
+                <Separator Grid.Column="0" />
+                <TextBlock Grid.Column="1" Text="Optional Fields"></TextBlock>
+                <Separator Grid.Column="2" />
+            </Grid>
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Loans for Securitization"
+                              Watermark="Loans for Securitization report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding SecuritizationToolFile}"
+                              Command="{Binding SelectSecuritizationFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Servicing report"
+                              Watermark="Servicing report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding ServicingToolFile}"
+                              Command="{Binding SelectServicingFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Updated FICO"
+                              Watermark="Updated FICO report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding FicoToolFile}"
+                              Command="{Binding SelectFicoFileCommand}" />
+
+            <Panel Classes="m-2">
+                <Separator />
+            </Panel>
+
+            <StackPanel Classes="m-2 ha-r o-h">
+                <Button Classes="mr-2 p-2"
+                        Content="Validate"
+                        Command="{Binding ValidateCommand}" />
+                <Button Classes="mr-2 p-2"
+                        Content="Clear all"
+                        Command="{Binding ClearAllCommand}" />
+                <Button Classes="accent p-2"
+                        Content="Submit"
+                        Command="{Binding SubmitCommand}" />
+            </StackPanel>
+        </StackPanel>
+
+        <Panel Classes="ha-s va-s"
+               IsVisible="{Binding IsBusy}">
+            <StackPanel Classes="ha-c va-c">
+                <ProgressBar Classes="rounded-3 ha-c"
+                             Height="30"
+                             IsIndeterminate="True" />
+                <TextBlock Classes="h6 ha-c"
+                           Text="{Binding BusyMessage}" />
+            </StackPanel>
+        </Panel>
+    </Panel>
+</UserControl>

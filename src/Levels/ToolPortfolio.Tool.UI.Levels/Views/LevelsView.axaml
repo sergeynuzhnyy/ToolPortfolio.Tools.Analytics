@@ -1,0 +1,78 @@
+﻿<UserControl x:Class="ToolPortfolio.Tool.UI.Levels.Views.LevelsView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+             xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.Levels.ViewModels"
+             mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="300"
+             IsEnabled="{Binding !IsBusy}"
+             Classes="m-2">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+    </UserControl.Styles>
+
+    <Design.DataContext>
+        <viewModels:LevelsViewModel />
+    </Design.DataContext>
+
+    <Panel>
+        <StackPanel Grid.IsSharedSizeScope="True">
+            <c:ToolFilePicker Classes="m-2"
+                              Title="ASF tape"
+                              Watermark="ASF tape excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding AsfToolFile}"
+                              Command="{Binding SelectAsfFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Maxwell report"
+                              Watermark="Maxwell report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding MaxwellToolFile}"
+                              Command="{Binding SelectMaxwellFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Mission report"
+                              Watermark="Mission report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding MissionToolFile}"
+                              Command="{Binding SelectMissionFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Opus report"
+                              Watermark="Opus report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding OpusToolFile}"
+                              Command="{Binding SelectOpusFileCommand}" />
+
+            <c:ToolFolderPicker Classes="m-2"
+                                Title="Folder result"
+                                Watermark="Folder to save result"
+                                ButtonText="Select"
+                                ToolFolderInfo="{Binding ResultToolFolder}"
+                                Command="{Binding SelectSaveFolderCommand}" />
+
+            <Panel Classes="m-2">
+                <Separator />
+            </Panel>
+
+            <StackPanel Classes="m-2 ha-r o-h">
+                <Button Classes="mr-2 p-2"
+                        Content="Validate"
+                        Command="{Binding ValidateCommand}" />
+                <Button Classes="mr-2 p-2"
+                        Content="Clear all"
+                        Command="{Binding ClearAllCommand}" />
+                <Button Classes="accent p-2"
+                        Content="Submit"
+                        Command="{Binding SubmitCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Panel>
+</UserControl>

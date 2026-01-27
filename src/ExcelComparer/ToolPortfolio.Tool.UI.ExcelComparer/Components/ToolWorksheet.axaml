@@ -1,0 +1,157 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="clr-namespace:ToolPortfolio.Tool.ExcelComparer.Models;assembly=ToolPortfolio.Tool.ExcelComparer"
+             xmlns:components="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="ToolPortfolio.Tool.UI.ExcelComparer.Components.ToolWorksheet">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://ToolPortfolio.Presentation.Avalonia/Themes/Default.axaml" />
+    </UserControl.Styles>
+
+    <Border Classes="rounded-2"
+            Classes.error="{Binding ExcelWorksheet.HasErrors, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <StackPanel>
+            <WrapPanel>
+                <Border Classes="rounded-2 m-2 ha-l"
+                        Classes.shadow="{Binding !ExcelWorksheet.IgnoreWorksheet, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <Border Classes="rounded-2" ClipToBounds="True">
+                        <ToggleButton Classes="p-2"
+                                      IsChecked="{Binding !ExcelWorksheet.IgnoreWorksheet, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                                      Content="Ignore worksheet"
+                                      ToolTip.Tip="Ignore worksheet when comparing" />
+                    </Border>
+                </Border>
+
+                <Border Classes="rounded-2 m-2 ha-l"
+                        Classes.shadow="{Binding ExcelWorksheet.CompareData, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        IsEnabled="{Binding !ExcelWorksheet.IgnoreWorksheet, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}">
+                    <Border Classes="rounded-2" ClipToBounds="True">
+                        <ToggleButton Classes="p-2"
+                                      IsChecked="{Binding ExcelWorksheet.CompareData, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                                      Content="Compare Data"
+                                      ToolTip.Tip="Check for the presence of a worksheet, but do not compare the data on it" />
+                    </Border>
+                </Border>
+
+                <Border Classes="rounded-2 m-2 ha-l"
+                        Classes.shadow="{Binding ExcelWorksheet.HasSecondaryHeader, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <Grid.IsEnabled>
+                        <MultiBinding Converter="{StaticResource AndConverter}">
+                            <Binding Path="!ExcelWorksheet.IgnoreWorksheet"
+                                     RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                            <Binding Path="ExcelWorksheet.CompareData"
+                                     RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                        </MultiBinding>
+                    </Grid.IsEnabled>
+                    <Border Classes="rounded-2" ClipToBounds="True">
+                        <ToggleButton Classes="p-2"
+                                      IsChecked="{Binding ExcelWorksheet.HasSecondaryHeader, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                                      Content="Has Secondary Header" />
+                    </Border>
+                </Border>
+            </WrapPanel>
+
+            <StackPanel
+                IsEnabled="{Binding !ExcelWorksheet.IgnoreWorksheet, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}">
+                <Grid ColumnDefinitions="*,Auto" Classes="m-2">
+                    <components:ToolTextBox x:Name="WorksheetName" Grid.Column="0"
+                                            Title="Worksheet" Watermark="Worksheet Name"
+                                            Text="{Binding ExcelWorksheet.Name, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                    <ComboBox Grid.Column="1" Classes="p-2 ml-2"
+                              Height="{Binding #WorksheetName.ActualRect.Height, Mode=OneWay}"
+                              SelectedItem="{Binding ExcelWorksheet.ComparerWorksheetName, 
+                              RelativeSource={RelativeSource AncestorType=UserControl}, 
+                              Mode=TwoWay}"
+                              ItemsSource="{Binding ExcelWorksheet.ComparerWorksheetName, 
+                              RelativeSource={RelativeSource AncestorType=UserControl}, 
+                              Converter={StaticResource EnumToArrayConverter}, 
+                              Mode=OneTime}" />
+
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="*, Auto, Auto">
+                    <Grid.IsVisible>
+                        <MultiBinding Converter="{StaticResource AndConverter}">
+                            <Binding Path="!ExcelWorksheet.IgnoreWorksheet"
+                                     RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                            <Binding Path="ExcelWorksheet.CompareData"
+                                     RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                        </MultiBinding>
+                    </Grid.IsVisible>
+
+                    <components:ToolTextBox Grid.Row="0" Grid.Column="0"
+                                            x:Name="PrimaryColumn"
+                                            Classes="m-2"
+                                            Title="Unique Columns" Watermark="Enter Unique Primary Columns"
+                                            Text="{Binding ExcelWorksheet.CurrentHeader, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                    <components:ToolTextBox Grid.Row="1" Grid.Column="0"
+                                            Classes="m-2"
+                                            Watermark="Secondary Columns"
+                                            IsVisible="{Binding ExcelWorksheet.HasSecondaryHeader, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Text="{Binding ExcelWorksheet.CurrentSecondaryHeader, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+
+                    <HyperlinkButton Grid.Row="0" Grid.Column="1"
+                                     Classes="mr-2"
+                                     Height="{Binding #PrimaryColumn.Bounds.Height, Mode=OneWay}"
+                                     Width="{Binding #PrimaryColumn.Bounds.Height, Mode=OneWay}"
+                                     ToolTip.Tip="Add"
+                                     Command="{Binding ExcelWorksheet.AddHeaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue={x:Null}}"
+                                     CommandParameter="{Binding ExcelWorksheet.CurrentHeader, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <PathIcon Data="{StaticResource Add}" />
+                    </HyperlinkButton>
+
+                    <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition SharedSizeGroup="Labels" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+
+                        <ScrollViewer Grid.Column="1" MaxHeight="300"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl Classes="m-2"
+                                          ItemsSource="{Binding ExcelWorksheet.Headers, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Classes="panel shadow p-2 m-2 ha-l">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <TextBlock Grid.Column="0" Classes="va-c mr-2"
+                                                           Text="{Binding .}" />
+
+                                                <HyperlinkButton Grid.Column="1"
+                                                                 DockPanel.Dock="Right"
+                                                                 ToolTip.Tip="Delete"
+                                                                 Classes="p-0"
+                                                                 Command="{Binding ExcelWorksheet.RemoveHeaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue={x:Null}}"
+                                                                 CommandParameter="{Binding .}">
+                                                    <PathIcon Data="{StaticResource Delete}" />
+                                                </HyperlinkButton>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+            </StackPanel>
+
+            <!-- <TextBlock Classes="error m-2" -->
+            <!--            IsVisible="{Binding ExcelWorksheet.HasErrors, RelativeSource={RelativeSource AncestorType=UserControl}}" -->
+            <!--            Text="{Binding ExcelWorksheet.Errors, RelativeSource={RelativeSource AncestorType=UserControl}}"/> -->
+        </StackPanel>
+
+    </Border>
+</UserControl>
