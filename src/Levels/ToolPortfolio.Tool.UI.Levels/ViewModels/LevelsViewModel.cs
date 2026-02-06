@@ -15,6 +15,24 @@ namespace ToolPortfolio.Tool.UI.Levels.ViewModels;
 
 public partial class LevelsViewModel : ToolViewModel<LevelsViewModel>
 {
+    public LevelsViewModel(IToolViewModelDeps deps)
+        : base(deps)
+    {
+        Name = "Levels Report";
+        GetRequestForTask = (status, progress) => new LevelsRequest
+        {
+            AsfToolFile = AsfToolFile.Clone(),
+            MaxwellToolFile = MaxwellToolFile.Clone(),
+            MissionToolFile = MissionToolFile.Clone(),
+            OpusToolFile = OpusToolFile.Clone(),
+            ClarifiiToolFile = ClarifiiToolFile.Clone(),
+            ResultToolFolder = ResultToolFolder.Clone(),
+            ProgressStatus = status,
+            ProgressIndicator = progress,
+        };
+    }
+    
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
     [FileValidator]
@@ -57,6 +75,16 @@ public partial class LevelsViewModel : ToolViewModel<LevelsViewModel>
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
+    [FileValidator(Any = true)]
+    [Display(Name = "Clarifii report")]
+    private ToolFileInfo _clarifiiToolFile = new()
+#if DEBUG
+            { FilePath = @"D:\FILES\DATA\CombinedTape\Cake_A&D_120lns_01.21.2026.xlsx" }
+#endif
+        ;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
     [FolderValidator]
     [Display(Name = "Folder result")]
     private ToolFolderInfo _resultToolFolder = new()
@@ -66,23 +94,6 @@ public partial class LevelsViewModel : ToolViewModel<LevelsViewModel>
         ;
     
     
-    public LevelsViewModel(IToolViewModelDeps deps)
-        : base(deps)
-    {
-        Name = "Levels Report";
-        GetRequestForTask = (status, progress) => new LevelsRequest
-        {
-            AsfToolFile = AsfToolFile.Clone(),
-            MaxwellToolFile = MaxwellToolFile.Clone(),
-            MissionToolFile = MissionToolFile.Clone(),
-            OpusToolFile = OpusToolFile.Clone(),
-            ResultToolFolder = ResultToolFolder.Clone(),
-            ProgressStatus = status,
-            ProgressIndicator = progress,
-        };
-    }
-    
-
     [RelayCommand]
     private async Task SelectAsfFile()
     {
@@ -108,6 +119,14 @@ public partial class LevelsViewModel : ToolViewModel<LevelsViewModel>
     private async Task SelectOpusFile()
     {
         OpusToolFile.FilePath = await SelectFileDialog("Select an Opus report excel file", "Excel Workbook (*.xlsx)|*.xlsx");
+    }
+
+
+    [RelayCommand]
+    private async Task SelectClarifiiFile()
+    {
+        ClarifiiToolFile.FilePath =
+            await SelectFileDialog("Select the Excel file \"Clarifii report\"", "Excel Workbook (*.xlsx)|*.xlsx");
     }
 
     

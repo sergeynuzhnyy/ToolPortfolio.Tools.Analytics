@@ -55,6 +55,8 @@ public partial class LevelsRequestHandler : IRequestHandler<LevelsRequest>
         Dictionary<string, LoanMissionValuation> loansMissionValuation = [];
         Dictionary<string, LoanOpusGrading> loansOpusGrading = [];
         Dictionary<string, LoanOpusValuation> loansOpusValuation = [];
+        Dictionary<string, LoanClarifiiGrading> loansClarifiiGrading = [];
+        Dictionary<string, LoanClarifiiValuation> loansClarifiiValuation = [];
         
         Log("Open ASF Tape");
         request.ProgressStatus?.Report("Open ASF Tape...");
@@ -171,6 +173,32 @@ public partial class LevelsRequestHandler : IRequestHandler<LevelsRequest>
                 throw new ArgumentException("Opus Tape must be specified because there are loans in this provider's ASF Tape");
             }
         }
+
+        if (!request.ClarifiiToolFile.FilePath.IsNullOrWhiteSpace())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Log("Open Clarifii Tape");
+            request.ProgressStatus?.Report("Open Clarifii Tape...");
+            using XLWorkbook wbClarifii = _excelHelperService.OpenFile(
+                request.ClarifiiToolFile.FilePath,
+                request.ClarifiiToolFile.HasPassword ? request.ClarifiiToolFile.Password : null);
+            
+            request.ProgressStatus?.Report("Loading Clarifii Grading Loans...");
+            loansClarifiiGrading = _excelHelperService.GetData<LoanClarifiiGrading>(wbClarifii).ToDictionary(l => l.LoanId);
+            Log($"Clarifii Grading loans loaded: {loansClarifiiGrading.Count}");
+
+            request.ProgressStatus?.Report("Loading Clarifii Valuation Loans...");
+            loansClarifiiValuation = _excelHelperService.GetData<LoanClarifiiValuation>(wbClarifii).ToDictionary(l => l.LoanId);
+            Log($"Clarifii Valuation loans loaded: {loansClarifiiValuation.Count}");
+        }
+        else
+        {
+            if (providers.Contains("Clarifii"))
+            {
+                throw new ArgumentException("Clarifii Tape must be specified because there are loans in this provider's ASF Tape");
+            }
+        }
         
         Log("Check Loans");
         request.ProgressStatus?.Report("Check Loans...");
@@ -178,9 +206,10 @@ public partial class LevelsRequestHandler : IRequestHandler<LevelsRequest>
         var loansDd = loansMaxwellValuation.Keys
             .Union(loansMissionValuation.Keys)
             .Union(loansOpusValuation.Keys)
+            .Union(loansClarifiiValuation.Keys)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (!loansDd.IsSubsetOf(loansTape))
+        if (!loansTape.IsSubsetOf(loansDd))
         {
             throw new Exception("Loans in the ASF Tape are not in the DD Reports");
         }
@@ -198,7 +227,9 @@ public partial class LevelsRequestHandler : IRequestHandler<LevelsRequest>
                 loansMissionGrading.GetValueOrDefault(loanAsf.Key), 
                 loansMissionValuation.GetValueOrDefault(loanAsf.Key), 
                 loansOpusGrading.GetValueOrDefault(loanAsf.Key), 
-                loansOpusValuation.GetValueOrDefault(loanAsf.Key)))
+                loansOpusValuation.GetValueOrDefault(loanAsf.Key), 
+                loansClarifiiGrading.GetValueOrDefault(loanAsf.Key), 
+                loansClarifiiValuation.GetValueOrDefault(loanAsf.Key)))
             .ToList();
         Log($"Loans merged: {loansLevels.Count}");
         

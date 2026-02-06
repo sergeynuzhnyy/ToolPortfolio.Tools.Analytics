@@ -26,6 +26,7 @@ public partial class AsfStratsViewModel : ToolViewModel<AsfStratsViewModel>
             MaxwellToolFile = MaxwellToolFile.Clone(),
             MissionToolFile = MissionToolFile.Clone(),
             OpusToolFile = OpusToolFile.Clone(),
+            ClarifiiToolFile = ClarifiiToolFile.Clone(),
             ResultToolFolder = ResultToolFolder.Clone(),
             ProgressStatus = status,
             ProgressIndicator = progress,
@@ -71,6 +72,16 @@ public partial class AsfStratsViewModel : ToolViewModel<AsfStratsViewModel>
             // { FilePath = @"D:\FILES\DATA\ASF_Strats\A&D Securitization Cumulative Report 12.2.2025.xlsx" }
 #endif
         ;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
+    [FileValidator(Any = true)]
+    [Display(Name = "Clarifii report")]
+    private ToolFileInfo _clarifiiToolFile = new()
+#if DEBUG
+            { FilePath = @"D:\FILES\DATA\CombinedTape\Cake_A&D_120lns_01.21.2026.xlsx" }
+#endif
+        ;
     
     [ObservableProperty]  
     [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
@@ -108,6 +119,14 @@ public partial class AsfStratsViewModel : ToolViewModel<AsfStratsViewModel>
     private async Task SelectOpusFile()
     {
         OpusToolFile.FilePath = await SelectFileDialog("Select an Opus report excel file", "Excel Workbook (*.xlsx)|*.xlsx");
+    }
+
+
+    [RelayCommand]
+    private async Task SelectClarifiiFile()
+    {
+        ClarifiiToolFile.FilePath =
+            await SelectFileDialog("Select the Excel file \"Clarifii report\"", "Excel Workbook (*.xlsx)|*.xlsx");
     }
 
     

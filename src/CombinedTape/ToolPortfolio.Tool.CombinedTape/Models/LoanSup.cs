@@ -81,7 +81,7 @@ public class LoanSup : ToolTable
             new ToolField(this, " Co Borrower 3 Verified Citizenship Designation"),
             new ToolField(this, " Co Borrower 3 Photo ID State of Issuance"),
             
-            // OPUS
+            // OPUS and Clarifii
             new ToolField(this, "Subordinate Lien 2 Type"),
             new ToolField(this, "Subordinate Lien 2 Max Draw Amount (HELOC)"),
             new ToolField(this, "Subordinate Lien 3 Type"),

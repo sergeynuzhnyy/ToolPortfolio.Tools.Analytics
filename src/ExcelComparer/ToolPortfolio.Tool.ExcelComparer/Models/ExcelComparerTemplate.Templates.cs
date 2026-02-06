@@ -5,7 +5,6 @@ namespace ToolPortfolio.Tool.ExcelComparer.Models;
 
 public partial class ExcelComparerTemplate
 {
-    [JsonIgnore]
     public static ExcelComparerTemplate Asf => new()
     {
         Name = "ASF",
@@ -32,7 +31,7 @@ public partial class ExcelComparerTemplate
         ]
     };
     
-    [JsonIgnore]
+    
     public static ExcelComparerTemplate Maxwell => new()
     {
         Name = "Maxwell",
@@ -87,7 +86,7 @@ public partial class ExcelComparerTemplate
         ]
     };
     
-    [JsonIgnore]
+    
     public static ExcelComparerTemplate Mission => new()
     {
         Name = "Mission",
@@ -149,7 +148,7 @@ public partial class ExcelComparerTemplate
         ]
     };
     
-    [JsonIgnore]
+    
     public static ExcelComparerTemplate Opus => new()
     {
         Name = "Opus",
@@ -207,6 +206,78 @@ public partial class ExcelComparerTemplate
             new ExcelWorksheet
             {
                 Name = "Standard Findings",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+        ]
+    };
+    
+    
+    public static ExcelComparerTemplate Clarifii => new()
+    {
+        Name = "Clarifii",
+        Worksheets =
+        [
+            new ExcelWorksheet
+            {
+                Name = "Loan Review SLA Report",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "ASF Report",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan Number") ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "Valuation Report",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "Supplemental Data",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "Rating Agency Grades Summary",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "Rating Agency Grades Detail",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ 
+                    new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")),
+                    new ExcelHeader("Unique Finding ID"),
+                ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "MLS Plus Report",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+            new ExcelWorksheet
+            {
+                IgnoreWorksheet = true,
+                Name = "Data Compare",
+                ComparerWorksheetName = DataComparer.StartsWith
+            },
+            new ExcelWorksheet
+            {
+                Name = "Business Purpose Supplement",
+                ComparerWorksheetName = DataComparer.StartsWith,
+                Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
+            },
+            new ExcelWorksheet
+            {
+                Name = "ATR OR QM",
                 ComparerWorksheetName = DataComparer.StartsWith,
                 Headers = [ new ExcelHeader("Loan ID", renamedHeader: new ExcelHeader("Loan Number")) ]
             },

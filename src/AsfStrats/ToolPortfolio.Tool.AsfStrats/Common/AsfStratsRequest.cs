@@ -9,5 +9,6 @@ public record AsfStratsRequest : ToolRequest
     public ToolFileInfo MaxwellToolFile { get; init; } = null!;
     public ToolFileInfo MissionToolFile { get; init; } = null!;
     public ToolFileInfo OpusToolFile { get; init; } = null!;
+    public ToolFileInfo ClarifiiToolFile { get; init; } = null!;
     public ToolFolderInfo ResultToolFolder { get; init; } = null!;
 }

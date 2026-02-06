@@ -19,6 +19,7 @@ public partial class CombinedTapeViewModel : ToolViewModel<CombinedTapeViewModel
             MaxwellToolFile = MaxwellToolFile.Clone(),
             MissionToolFile = MissionToolFile.Clone(),
             OpusToolFile = OpusToolFile.Clone(),
+            ClarifiiToolFile = ClarifiiToolFile.Clone(),
             ResultToolFolder = ResultToolFolder.Clone(),
             FicoToolFile = FicoToolFile.Clone(),
             SecuritizationToolFile = SecuritizationToolFile.Clone(),
@@ -56,6 +57,16 @@ public partial class CombinedTapeViewModel : ToolViewModel<CombinedTapeViewModel
     private ToolFileInfo _opusToolFile = new()
 #if DEBUG
             // { FilePath = @"D:\FILES\DATA\CombinedTape\7-16 Mission DD Report.xlsx" }
+#endif
+        ;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
+    [FileValidator(Any = true)]
+    [Display(Name = "Clarifii report")]
+    private ToolFileInfo _clarifiiToolFile = new()
+#if DEBUG
+        { FilePath = @"D:\FILES\DATA\CombinedTape\Cake_A&D_120lns_01.21.2026.xlsx" }
 #endif
         ;
 
@@ -123,6 +134,14 @@ public partial class CombinedTapeViewModel : ToolViewModel<CombinedTapeViewModel
     {
         OpusToolFile.FilePath =
             await SelectFileDialog("Select the Excel file \"Opus report\"", "Excel Workbook (*.xlsx)|*.xlsx");
+    }
+
+
+    [RelayCommand]
+    private async Task SelectClarifiiFile()
+    {
+        ClarifiiToolFile.FilePath =
+            await SelectFileDialog("Select the Excel file \"Clarifii report\"", "Excel Workbook (*.xlsx)|*.xlsx");
     }
 
 

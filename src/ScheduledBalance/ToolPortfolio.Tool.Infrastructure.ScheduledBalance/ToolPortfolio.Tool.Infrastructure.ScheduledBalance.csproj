@@ -13,7 +13,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.Infrastructure\ToolPortfolio.Infrastructure.csproj"/>
+        <PackageReference Include="Dapper" Version="2.1.66" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\ToolPortfolio.Tool.Contracts.ScheduledBalance\ToolPortfolio.Tool.Contracts.ScheduledBalance.csproj" />
         <ProjectReference Include="..\ToolPortfolio.Tool.ScheduledBalance\ToolPortfolio.Tool.ScheduledBalance.csproj"/>
     </ItemGroup>

@@ -25,6 +25,7 @@ public partial class NonQmViewModel : ToolViewModel<NonQmViewModel>
             MaxwellToolFile = MaxwellToolFile.Clone(),
             MissionToolFile = MissionToolFile.Clone(),
             OpusToolFile = OpusToolFile.Clone(),
+            ClarifiiToolFile = ClarifiiToolFile.Clone(),
             DateReport = ReportDate,
             ProgressStatus = status,
             ProgressIndicator = progress,
@@ -60,6 +61,12 @@ public partial class NonQmViewModel : ToolViewModel<NonQmViewModel>
     [FileValidator(AllowEmpty = true)]
     [Display(Name = "Opus report")]
     private ToolFileInfo _opusToolFile = new();
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
+    [FileValidator(AllowEmpty = true)]
+    [Display(Name = "Clarifii report")]
+    private ToolFileInfo _clarifiiToolFile = new();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
@@ -111,6 +118,14 @@ public partial class NonQmViewModel : ToolViewModel<NonQmViewModel>
     private async Task SelectOpusFile()
     {
         OpusToolFile.FilePath = await SelectFileDialog("Select an Opus report excel file", "Excel Workbook (*.xlsx)|*.xlsx");
+    }
+
+
+    [RelayCommand]
+    private async Task SelectClarifiiFile()
+    {
+        ClarifiiToolFile.FilePath =
+            await SelectFileDialog("Select the Excel file \"Clarifii report\"", "Excel Workbook (*.xlsx)|*.xlsx");
     }
 
 

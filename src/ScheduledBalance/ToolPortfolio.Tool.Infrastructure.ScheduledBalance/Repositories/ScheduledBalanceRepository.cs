@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ToolPortfolio.Core.Models;
 using ToolPortfolio.Core.Services;
-using ToolPortfolio.Infrastructure.Repositories;
 using ToolPortfolio.Tool.Contracts.ScheduledBalance.Dto;
 using ToolPortfolio.Tool.ScheduledBalance.Services;
 

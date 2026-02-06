@@ -23,19 +23,4 @@
         <ProjectReference Include="..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.Tool\ToolPortfolio.Tool.csproj" />
     </ItemGroup>
 
-    <PropertyGroup>
-        <CustomOutputDir>$(SolutionDir)Release\ToolPortfolio\</CustomOutputDir>
-    </PropertyGroup>
-
-    <Target Name="MovePlugins" AfterTargets="Publish">
-        <ItemGroup>
-            <PluginAssemblies Include="$(CustomOutputDir)$(AssemblyName).dll" />
-        </ItemGroup>
-
-        <MakeDir Directories="$(CustomOutputDir)plugins\" />
-
-        <Copy SourceFiles="@(PluginAssemblies)" DestinationFolder="$(CustomOutputDir)plugins\" />
-        <Delete Files="@(PluginAssemblies)" />
-    </Target>
-
 </Project>

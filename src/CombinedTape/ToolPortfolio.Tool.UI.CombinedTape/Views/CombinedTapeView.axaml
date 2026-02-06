@@ -44,6 +44,14 @@
                               ToolFileInfo="{Binding OpusToolFile}"
                               Command="{Binding SelectOpusFileCommand}" />
 
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Clarifii report"
+                              Watermark="Clarifii report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding ClarifiiToolFile}"
+                              Command="{Binding SelectClarifiiFileCommand}" />
+
             <c:ToolFolderPicker Classes="m-2"
                                 Title="Folder result"
                                 Watermark="Folder to save result"

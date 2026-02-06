@@ -65,6 +65,7 @@ public class ExcelComparerRequestHandler : IRequestHandler<ExcelComparerRequest>
             TemplateComparerEnum.Maxwell => ExcelComparerTemplate.Maxwell,
             TemplateComparerEnum.Mission => ExcelComparerTemplate.Mission,
             TemplateComparerEnum.Opus => ExcelComparerTemplate.Opus,
+            TemplateComparerEnum.Clarifii => ExcelComparerTemplate.Clarifii,
             TemplateComparerEnum.Custom => settings.Template,
             _ => throw new Exception("Unknown template comparer")
         };

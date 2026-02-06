@@ -2,6 +2,7 @@
 using ClosedXML.Excel;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using ToolPortfolio.Contracts.Common;
 using ToolPortfolio.Contracts.Models;
 using ToolPortfolio.Core.Services;
 using ToolPortfolio.Shared.Extensions;
@@ -61,6 +62,7 @@ public partial class AsfStratsRequestHandler : IRequestHandler<AsfStratsRequest>
         Dictionary<string, LoanMaxwellValuation> loansMaxwellValuation = [];
         Dictionary<string, LoanMissionValuation> loansMissionValuation = [];
         Dictionary<string, LoanOpusValuation> loansOpusValuation = [];
+        Dictionary<string, LoanClarifiiValuation> loansClarifiiValuation = [];
 
         Log("Open File ASF Tape");
         request.ProgressStatus?.Report("Open File ASF Tape...");
@@ -117,7 +119,7 @@ public partial class AsfStratsRequestHandler : IRequestHandler<AsfStratsRequest>
         }
         else
         {
-            if (providers.Contains("Maxwell"))
+            if (providers.Contains(Providers.Maxwell))
             {
                 throw new ArgumentException(
                     "Maxwell Tape must be specified because there are loans in this provider's ASF Tape");
@@ -141,7 +143,7 @@ public partial class AsfStratsRequestHandler : IRequestHandler<AsfStratsRequest>
         }
         else
         {
-            if (providers.Contains("Mission"))
+            if (providers.Contains(Providers.Mission))
             {
                 throw new ArgumentException(
                     "Mission Tape must be specified because there are loans in this provider's ASF Tape");
@@ -164,10 +166,33 @@ public partial class AsfStratsRequestHandler : IRequestHandler<AsfStratsRequest>
         }
         else
         {
-            if (providers.Contains("Opus"))
+            if (providers.Contains(Providers.Opus))
             {
                 throw new ArgumentException(
                     "Opus Tape must be specified because there are loans in this provider's ASF Tape");
+            }
+        }
+
+        if (!request.ClarifiiToolFile.FilePath.IsNullOrWhiteSpace())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Log("Open Clarifii Tape");
+            request.ProgressStatus?.Report("Open Clarifii Tape...");
+            using XLWorkbook wbClarifii = _excelHelperService.OpenFile(
+                request.ClarifiiToolFile.FilePath!,
+                request.ClarifiiToolFile.HasPassword ? request.ClarifiiToolFile.Password : null);
+
+            request.ProgressStatus?.Report("Loading Clarifii Valuation Loans...");
+            loansClarifiiValuation = _excelHelperService.GetData<LoanClarifiiValuation>(wbClarifii).ToDictionary(l => l.LoanId);
+            Log($"Clarifii valuation loans loaded: {loansClarifiiValuation.Count}");
+        }
+        else
+        {
+            if (providers.Contains(Providers.Clarifii))
+            {
+                throw new ArgumentException(
+                    "Clarifii Tape must be specified because there are loans in this provider's ASF Tape");
             }
         }
 
@@ -177,9 +202,10 @@ public partial class AsfStratsRequestHandler : IRequestHandler<AsfStratsRequest>
         var loansDd = loansMaxwellValuation.Keys
             .Union(loansMissionValuation.Keys)
             .Union(loansOpusValuation.Keys)
+            .Union(loansClarifiiValuation.Keys)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (!loansDd.IsSubsetOf(loansTape))
+        if (!loansTape.IsSubsetOf(loansDd))
         {
             throw new Exception("Loans in the ASF Tape are not in the DD Reports");
         }
@@ -195,7 +221,8 @@ public partial class AsfStratsRequestHandler : IRequestHandler<AsfStratsRequest>
                     loansBp.GetValueOrDefault(loanAsf.Key),
                     loansMaxwellValuation.GetValueOrDefault(loanAsf.Key),
                     loansMissionValuation.GetValueOrDefault(loanAsf.Key),
-                    loansOpusValuation.GetValueOrDefault(loanAsf.Key)))
+                    loansOpusValuation.GetValueOrDefault(loanAsf.Key),
+                    loansClarifiiValuation.GetValueOrDefault(loanAsf.Key)))
             .ToHashSet();
         Log($"Loans merged: {loansStrats.Count}");
 

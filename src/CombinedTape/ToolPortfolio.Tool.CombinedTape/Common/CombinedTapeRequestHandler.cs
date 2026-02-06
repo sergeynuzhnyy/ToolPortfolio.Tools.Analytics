@@ -79,6 +79,10 @@ public class CombinedTapeRequestHandler : IRequestHandler<CombinedTapeRequest>
         using LoanOpusSup loansOpusSup = [];
         using LoanOpusBp loansOpusBp = [];
         Dictionary<string, LoanOpusGrades> loansOpusGrades = [];
+        using LoanClarifiiAsf loansClarifiiAsf = [];
+        using LoanClarifiiSup loansClarifiiSup = [];
+        using LoanClarifiiBp loansClarifiiBp = [];
+        Dictionary<string, LoanClarifiiGrades> loansClarifiiGrades = [];
         Dictionary<string, LoanSecuritization> loansSecuritization = [];
         Dictionary<string, LoanServicing> loansServicing = [];
         Dictionary<string, LoanFico> loansFico = [];
@@ -204,6 +208,67 @@ public class CombinedTapeRequestHandler : IRequestHandler<CombinedTapeRequest>
             Log($"Opus Grading Loans loaded: {loansOpusGrades.Count}");
         }
 
+        if (!request.ClarifiiToolFile.FilePath.IsNullOrWhiteSpace())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Log("Open Clarifii Tape");
+            request.ProgressStatus?.Report("Open Clarifii Tape...");
+            using XLWorkbook wbClarifii = _excelHelperService.OpenFile(
+                request.ClarifiiToolFile.FilePath,
+                request.ClarifiiToolFile.HasPassword ? request.ClarifiiToolFile.Password : null);
+            
+            request.ProgressStatus?.Report("Get Clarifii ASF Loans...");
+            _excelHelperService.FillData(wbClarifii, loansClarifiiAsf);
+            foreach (var field in loansClarifiiAsf.Fields)
+            {
+                loansClarifiiAsf.RenameField(field, field.Header.Trim(), field.SecondaryHeader.Trim());
+            }
+            Log($"Clarifii ASF Loans loaded: {loansClarifiiAsf.Count}");
+
+            request.ProgressStatus?.Report("Get Clarifii Supplemental Loans...");
+            _excelHelperService.FillData(wbClarifii, loansClarifiiSup);
+            foreach (var field in loansClarifiiSup.Fields)
+            {
+                loansClarifiiSup.RenameField(field, field.Header.Trim(), field.SecondaryHeader.Trim());
+            }
+            Log($"Clarifii SUP Loans loaded: {loansClarifiiSup.Count}");
+
+            request.ProgressStatus?.Report("Get Clarifii Business Purpose Loans...");
+            _excelHelperService.FillData(wbClarifii, loansClarifiiBp);
+            foreach (var field in loansClarifiiBp.Fields)
+            {
+                loansClarifiiBp.RenameField(field, field.Header.Trim(), field.SecondaryHeader.Trim());
+            }
+            Log($"Clarifii BP Loans loaded: {loansClarifiiBp.Count}");
+
+            request.ProgressStatus?.Report("Get Clarifii Grading Loans...");
+            loansClarifiiGrades = _excelHelperService.GetData<LoanClarifiiGrades>(wbClarifii)
+                .Distinct()
+                .ToDictionary(loan => loan.LoanId);
+            Log($"Clarifii Grading Loans loaded: {loansClarifiiGrades.Count}");
+            
+            // Mapping
+            var loanNumbers = loansClarifiiSup.ToDictionary(loan => loan["Loan ID"], loan => loan["Investor Loan ID"]);
+            loansClarifiiSup.RemoveField(loansClarifiiSup.Fields.First(field => field.Header.EqualsIgnoreCase("Investor Loan ID")));
+            loansClarifiiBp.RemoveField(loansClarifiiBp.Fields.First(field => field.Header.EqualsIgnoreCase("Investor Loan ID")));
+
+            foreach (var loan in loansClarifiiAsf)
+            {
+                loan["Loan Number"] = loanNumbers[loan["Loan Number"]];
+            }
+
+            foreach (var loan in loansClarifiiSup)
+            {
+                loan["Loan ID"] = loanNumbers[loan["Loan ID"]];
+            }
+
+            foreach (var loan in loansClarifiiBp)
+            {
+                loan["Loan ID"] = loanNumbers[loan["Loan ID"]];
+            }
+        }
+
         if (!request.SecuritizationToolFile.FilePath.IsNullOrWhiteSpace())
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -265,21 +330,28 @@ public class CombinedTapeRequestHandler : IRequestHandler<CombinedTapeRequest>
         loansOpusAsf.AddField(new ToolField(loansOpusAsf, "TPR Provider", defaultValue: Providers.Opus));
         loansOpusSup.AddField(new ToolField(loansOpusSup, "TPR Provider", defaultValue: Providers.Opus));
         loansOpusBp.AddField(new ToolField(loansOpusBp, "TPR Provider", defaultValue: Providers.Opus));
+        
+        loansClarifiiAsf.AddField(new ToolField(loansClarifiiAsf, "TPR Provider", defaultValue: Providers.Clarifii));
+        loansClarifiiSup.AddField(new ToolField(loansClarifiiSup, "TPR Provider", defaultValue: Providers.Clarifii));
+        loansClarifiiBp.AddField(new ToolField(loansClarifiiBp, "TPR Provider", defaultValue: Providers.Clarifii));
 
         Log("Merge Loans");
         request.ProgressStatus?.Report("Merged ASF Loans...");
-        using var loansAsfTemp = loansMaxwellAsf.UnionAll<LoanAsf>(loansMissionAsf);
-        using var loansAsf = loansAsfTemp.UnionAll<LoanAsf>(loansOpusAsf);
+        using var loansAsfTemp1 = loansMaxwellAsf.UnionAll<LoanAsf>(loansMissionAsf);
+        using var loansAsfTemp2 = loansAsfTemp1.UnionAll<LoanAsf>(loansOpusAsf);
+        using var loansAsf = loansAsfTemp2.UnionAll<LoanAsf>(loansClarifiiAsf);
         Log($"Merged ASF Loans: {loansAsf.Count}");
 
         request.ProgressStatus?.Report("Merged SUP Loans...");
-        using var loansSupTemp = loansMaxwellSup.UnionAll<LoanSup>(loansMissionSup);
-        using var loansSup = loansSupTemp.UnionAll<LoanSup>(loansOpusSup);
+        using var loansSupTemp1 = loansMaxwellSup.UnionAll<LoanSup>(loansMissionSup);
+        using var loansSupTemp2 = loansSupTemp1.UnionAll<LoanSup>(loansOpusSup);
+        using var loansSup = loansSupTemp2.UnionAll<LoanSup>(loansClarifiiSup);
         Log($"Merged SUP Loans: {loansSup.Count}");
 
         request.ProgressStatus?.Report("Merged BP Loans...");
-        using var loansBpTemp = loansMaxwellBp.UnionAll<LoanBp>(loansMissionBp);
-        using var loansBp = loansBpTemp.UnionAll<LoanBp>(loansOpusBp);
+        using var loansBpTemp1 = loansMaxwellBp.UnionAll<LoanBp>(loansMissionBp);
+        using var loansBpTemp2 = loansBpTemp1.UnionAll<LoanBp>(loansOpusBp);
+        using var loansBp = loansBpTemp2.UnionAll<LoanBp>(loansClarifiiBp);
         Log($"Merged BP Loans: {loansBp.Count}");
 
 
@@ -315,6 +387,8 @@ public class CombinedTapeRequestHandler : IRequestHandler<CombinedTapeRequest>
                 { LoanId = loan.Key, Grade = loan.Value.Grade, Provider = Providers.Mission }))
             .Union(loansOpusGrades.Select(loan => new
                 { LoanId = loan.Key, Grade = loan.Value.Grade, Provider = Providers.Opus }))
+            .Union(loansClarifiiGrades.Select(loan => new
+                { LoanId = loan.Key, Grade = loan.Value.Grade, Provider = Providers.Clarifii }))
             .GroupBy(loan => loan.LoanId)
             .Where(group => group.Count() > 1)
             .SelectMany(group => group.Except([group.MaxBy(loan => loan.Grade)]))

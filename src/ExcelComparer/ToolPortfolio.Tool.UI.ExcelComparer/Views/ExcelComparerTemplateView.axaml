@@ -54,13 +54,13 @@
                             <StackPanel Classes="o-h" Spacing="8">
                                 <HyperlinkButton ToolTip.Tip="Check"
                                                  Command="{Binding SubmitCommand}"
-                                                 CommandParameter="{Binding $parent[views:ExcelComparerTemplateView]}">
+                                                 CommandParameter="{Binding $parent[Window]}">
                                     <PathIcon Data="{StaticResource Check}" />
                                 </HyperlinkButton>
 
                                 <HyperlinkButton ToolTip.Tip="Close"
                                                  Command="{Binding CancelCommand}"
-                                                 CommandParameter="{Binding $parent[views:ExcelComparerTemplateView]}">
+                                                 CommandParameter="{Binding $parent[Window]}">
                                     <PathIcon Data="{StaticResource Close1}" />
                                 </HyperlinkButton>
                             </StackPanel>

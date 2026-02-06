@@ -345,7 +345,9 @@ public class LoanLevels : IEquatable<LoanLevels>
         LoanMissionGrading? loanMisGr, 
         LoanMissionValuation? loanMisVal, 
         LoanOpusGrading? loanOpusGr, 
-        LoanOpusValuation? loanOpusVal)
+        LoanOpusValuation? loanOpusVal, 
+        LoanClarifiiGrading? loanClarifiiGr, 
+        LoanClarifiiValuation? loanClarifiiVal)
     {
         LoanIdNumber = loanAsf.LoanId;
         LoanGroup = 1;
@@ -490,8 +492,9 @@ public class LoanLevels : IEquatable<LoanLevels>
         OptionArmIndicator = loanAsf.AmortizationType == 2 ? "N" : null;
         NegativeAmortizationLimit = loanAsf.NegativeAmortizationLimit;
         NegativeAmortizationPeriod = loanAsf.InitialNegativeAmortizationRecastPeriod;
-        MortgageInsuranceCompanyName =
-            loanAsf.MortgageInsuranceCompanyName == 0 ? null : "Arch Mortgage Insurance Company";
+        MortgageInsuranceCompanyName = loanAsf.MortgageInsuranceCompanyName == 0
+            ? null
+            : "Arch Mortgage Insurance Company";
         MortgageInsurancePercent = loanAsf.MortgageInsurancePercent * 100;
         MortgageInsuranceType = loanAsf.MiLenderOrBorrowerPaid switch
         {
@@ -614,6 +617,8 @@ public class LoanLevels : IEquatable<LoanLevels>
                     ? loanMaxVal.TotalAdjustedPriorPurchasePrice ?? 0
                     : loanOpusVal is not null && loanOpusVal.ValueForLtv == (loanOpusVal.TotalAdjustedPriorPurchasePrice ?? 0)
                         ? loanOpusVal.TotalAdjustedPriorPurchasePrice ?? 0
+                        : loanClarifiiVal is not null && loanClarifiiVal.ValueForLtv == (loanClarifiiVal.TotalAdjustedPriorPurchasePrice ?? 0)
+                            ? loanClarifiiVal.TotalAdjustedPriorPurchasePrice ?? 0
                     : loanAsf.OriginalAppraisedPropertyValue;
         OriginalPropertyValuationType = "03";
         OriginalPropertyValuationDate = loanAsf.OriginalPropertyValuationDate;
@@ -659,14 +664,17 @@ public class LoanLevels : IEquatable<LoanLevels>
         CreditGrade = loanMisGr?.FinalCreditGrade
                       ?? loanMaxGr?.FinalCreditGrade
                       ?? loanOpusGr?.FinalCreditGrade
+                      ?? loanClarifiiGr?.FinalCreditGrade
                       ?? throw new Exception($"['Loan ID' = '{LoanIdNumber}'] Credit grade is not defined");
         PropertyValuationGrade = loanMisGr?.FinalValuationGrade
                                  ?? loanMaxGr?.FinalValuationGrade
                                  ?? loanOpusGr?.FinalValuationGrade
+                                 ?? loanClarifiiGr?.FinalValuationGrade
                                  ?? throw new Exception($"['Loan ID' = '{LoanIdNumber}'] Property valuation grade is not defined");
         RegulatoryComplianceGrade = loanMisGr?.FinalComplianceGrade
                                     ?? loanMaxGr?.FinalComplianceGrade
                                     ?? loanOpusGr?.FinalComplianceGrade
+                                    ?? loanClarifiiGr?.FinalComplianceGrade
                                     ?? throw new Exception($"['Loan ID' = '{LoanIdNumber}'] Regulatory compliance grade is not defined");
         ServicerAdvancing = "B";
         LengthOfServicerAdvancing = 3;

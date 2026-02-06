@@ -6,5 +6,6 @@ public enum TemplateComparerEnum
     Maxwell,
     Mission,
     Opus,
+    Clarifii,
     Custom
 }

@@ -4,6 +4,7 @@ using ClosedXML.Excel;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ToolPortfolio.Contracts.Attributes;
+using ToolPortfolio.Contracts.Common;
 using ToolPortfolio.Contracts.Models;
 using ToolPortfolio.Core.Services;
 using ToolPortfolio.Shared.Extensions;
@@ -66,6 +67,7 @@ public partial class AsfToPortfolioRequestHandler : IRequestHandler<AsfToPortfol
         Dictionary<string, LoanAsf> loansAsf;
         Dictionary<string, LoanSup> loansSup;
         Dictionary<string, LoanValuation> loansValuation = [];
+        HashSet<string> providers;
 
         Log("Open File ASF Tape");
         request.ProgressStatus?.Report("Open ASF Tape...");
@@ -81,8 +83,13 @@ public partial class AsfToPortfolioRequestHandler : IRequestHandler<AsfToPortfol
             loansSup = _excelHelperService.GetData<LoanSup>(wbAsfSupBp).ToDictionary(l => l.LoanId);
             Log($"Sup Loans loaded: {loansSup.Count}");
         }
+        
+        providers = loansAsf.Select(loan => loan.Value.TprProvider)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        if (!request.MaxwellToolFile.FilePath.IsNullOrWhiteSpace())
+        if (!request.MaxwellToolFile.FilePath.IsNullOrWhiteSpace()
+            && providers.Contains(Providers.Maxwell))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -101,7 +108,8 @@ public partial class AsfToPortfolioRequestHandler : IRequestHandler<AsfToPortfol
             }
         }
         
-        if (!request.MissionToolFile.FilePath.IsNullOrWhiteSpace())
+        if (!request.MissionToolFile.FilePath.IsNullOrWhiteSpace()
+            && providers.Contains(Providers.Mission))
         {
             cancellationToken.ThrowIfCancellationRequested();
         
@@ -120,7 +128,8 @@ public partial class AsfToPortfolioRequestHandler : IRequestHandler<AsfToPortfol
             }
         }
         
-        if (!request.OpusToolFile.FilePath.IsNullOrWhiteSpace())
+        if (!request.OpusToolFile.FilePath.IsNullOrWhiteSpace()
+            && providers.Contains(Providers.Opus))
         {
             cancellationToken.ThrowIfCancellationRequested();
         
@@ -136,6 +145,30 @@ public partial class AsfToPortfolioRequestHandler : IRequestHandler<AsfToPortfol
             foreach (var loan in loans)
             {
                 loansValuation.TryAdd(loan.Key, loan.Value);
+            }
+        }
+        
+        if (!request.ClarifiiToolFile.FilePath.IsNullOrWhiteSpace()
+            && providers.Contains(Providers.Clarifii))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        
+            Log("Open Clarifii Tape");
+            request.ProgressStatus?.Report("Open Clarifii Tape...");
+            using XLWorkbook wbClarifii = _excelHelperService.OpenFile(
+                request.ClarifiiToolFile.FilePath!,
+                request.ClarifiiToolFile.HasPassword ? request.ClarifiiToolFile.Password : null);
+            request.ProgressStatus?.Report("Loading Clarifii Valuation Loans...");
+            var loans = _excelHelperService.GetData<LoanClarifiiValuation>(wbClarifii).ToDictionary(l => l.LoanId);
+            Log($"Clarifii valuation loans loaded: {loans.Count}");
+
+            foreach (var loan in loans)
+            {
+                loansValuation.TryAdd(loan.Key, new LoanValuation
+                {
+                    LoanId = loan.Value.LoanId, 
+                    ValueForLtv = loan.Value.ValueForLtv
+                });
             }
         }
         

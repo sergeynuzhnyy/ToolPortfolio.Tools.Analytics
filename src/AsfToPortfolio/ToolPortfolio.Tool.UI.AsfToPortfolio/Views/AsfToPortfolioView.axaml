@@ -86,6 +86,14 @@
                               Command="{Binding SelectOpusFileCommand}" />
             
             <c:ToolFilePicker Classes="m-2"
+                              Title="Clarifii report"
+                              Watermark="Clarifii report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding ClarifiiToolFile}"
+                              Command="{Binding SelectClarifiiFileCommand}" />
+
+            <c:ToolFilePicker Classes="m-2"
                               Title="Geomap data" 
                               Watermark="Geomap json file" 
                               ToolFileInfo="{Binding GeomapToolFile}"

@@ -1,4 +1,5 @@
-﻿using ToolPortfolio.Shared.Extensions;
+﻿using ToolPortfolio.Contracts.Common;
+using ToolPortfolio.Shared.Extensions;
 using ToolPortfolio.Tool.AsfStrats.Models;
 
 namespace ToolPortfolio.Tool.AsfStrats.Common;
@@ -375,9 +376,7 @@ public partial class AsfStratsRequestHandler
 
         new("Servicer of the Mortgage Loans", "Servicer", new Dictionary<string, Func<LoanStrats, bool>>
         {
-            { "A&D Mortgage LLC", loan => loan.GuidelineAuthor.EqualsIgnoreCase("A&D Mortgage LLC") },
-            
-            { "Not Applicable", _ => true },
+            { "A&D Mortgage LLC", _ => true },
         }),
 
         new("Underwriting Program of the Mortgage Loans", "Underwriting Program", new Dictionary<string, Func<LoanStrats, bool>>
@@ -629,9 +628,10 @@ public partial class AsfStratsRequestHandler
 
         new("Due Diligence Provider of the Mortgage Loans", "Due Diligence Provider", new Dictionary<string, Func<LoanStrats, bool>>
         {
-            { "Mission Global", loan => loan.TprProvider.EqualsIgnoreCase("Mission") },
-            { "Maxwell", loan => loan.TprProvider.EqualsIgnoreCase("Maxwell") },
-            { "Opus", loan => loan.TprProvider.EqualsIgnoreCase("Opus") },
+            { "Mission Global", loan => loan.TprProvider.EqualsIgnoreCase(Providers.Mission) },
+            { "Maxwell", loan => loan.TprProvider.EqualsIgnoreCase(Providers.Maxwell) },
+            { "Opus", loan => loan.TprProvider.EqualsIgnoreCase(Providers.Opus) },
+            { "Clarifii", loan => loan.TprProvider.EqualsIgnoreCase(Providers.Clarifii) },
             
             { "Not Applicable", _ => true },
         }),

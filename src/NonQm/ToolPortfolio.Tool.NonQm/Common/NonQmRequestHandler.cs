@@ -54,7 +54,7 @@ public partial class NonQmRequestHandler : IRequestHandler<NonQmRequest>
         return Task.Run(() => Run(request, cancellationToken), cancellationToken);
     }
 
-    private void Run(NonQmRequest request, CancellationToken cancellationToken = default)
+    private async Task Run(NonQmRequest request, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         
@@ -106,12 +106,12 @@ public partial class NonQmRequestHandler : IRequestHandler<NonQmRequest>
         if (request.GeomapToolFile.FilePath.IsNullOrWhiteSpace())
         {
             var assembly = Assembly.GetExecutingAssembly();
-            var fileBytes = _fileHelperService.GetEmbeddedResource(assembly, resourceName);
-            bytesGeomap = _fileHelperService.UnzipOneFile(fileBytes);
+            var fileBytes = await _fileHelperService.GetEmbeddedResourceAsync(assembly, resourceName, cancellationToken);
+            bytesGeomap = await _fileHelperService.UnzipOneFileAsync(fileBytes, cancellationToken).ConfigureAwait(false);
         }
         else
         {
-            bytesGeomap = _fileHelperService.OpenFile(request.GeomapToolFile.FilePath);
+            bytesGeomap = await _fileHelperService.OpenFileAsync(request.GeomapToolFile.FilePath, cancellationToken).ConfigureAwait(false);
         }
         
         var geomapHashSet = Geomap
@@ -197,6 +197,47 @@ public partial class NonQmRequestHandler : IRequestHandler<NonQmRequest>
                 if (loansValuation.TryGetValue(loanAsf.Key, out var loanValuation))
                 {
                     loansTape.TryAdd(loanAsf.Key, new LoanTape(loanAsf.Value, loanValuation));
+                }
+            }
+        }
+
+        if (!request.ClarifiiToolFile.FilePath.IsNullOrWhiteSpace())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Log("Open Clarifii Tape");
+            request.ProgressStatus?.Report("Open Clarifii Tape...");
+            using XLWorkbook wbClarifii = _excelHelperService.OpenFile(
+                request.ClarifiiToolFile.FilePath!,
+                request.ClarifiiToolFile.HasPassword ? request.ClarifiiToolFile.Password : null);
+            
+            request.ProgressStatus?.Report("Loading Clarifii ASF Loans...");
+            var loansAsf = _excelHelperService.GetData<LoanAsf>(wbClarifii).ToDictionary(l => l.LoanId);
+            Log($"Clarifii ASF loans loaded: {loansAsf.Count}");
+                
+            request.ProgressStatus?.Report("Loading Clarifii Valuation Loans...");
+            var loansValuation = _excelHelperService.GetData<LoanClarifiiValuation>(wbClarifii).ToDictionary(l => l.LoanId);
+            Log($"Clarifii Valuation loans loaded: {loansValuation.Count}");
+
+            foreach (var loanAsf in loansAsf)
+            {
+                if (loansValuation.TryGetValue(loanAsf.Key, out var loanValuation))
+                {
+                    loansTape.TryAdd(
+                        loanValuation.InvestorLoanId,
+                        new LoanTape(
+                            new LoanAsf
+                            {
+                                LoanId = loanValuation.InvestorLoanId,
+                                JuniorMortgageBalance = loanAsf.Value.JuniorMortgageBalance,
+                                OriginalLoanAmount = loanAsf.Value.OriginalLoanAmount,
+                                SeniorLoanAmounts = loanAsf.Value.SeniorLoanAmounts
+                            },
+                            new LoanValuation
+                            {
+                                LoanId = loanValuation.InvestorLoanId,
+                                ValueForLtv = loanValuation.ValueForLtv,
+                            }));
                 }
             }
         }

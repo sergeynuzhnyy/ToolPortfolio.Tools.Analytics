@@ -64,6 +64,9 @@ public class LoanAsf : IEquatable<LoanAsf>
     [ToolField(Header = "Lien Position")]
     public int LienPosition { get; set; }
     
+    [ToolField(Header = "TPR Provider")]
+    public string TprProvider { get; set; }
+    
 #pragma warning disable  CS8618
 
     #endregion

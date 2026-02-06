@@ -12,10 +12,6 @@
         <DebugSymbols>false</DebugSymbols>
     </PropertyGroup>
 
-    <PropertyGroup>
-        <CustomOutputDir>$(SolutionDir)Release\ToolPortfolio\</CustomOutputDir>
-    </PropertyGroup>
-
     <ItemGroup>
       <PackageReference Include="Avalonia" Version="11.3.10" />
     </ItemGroup>
@@ -30,16 +26,5 @@
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
     </ItemGroup>
-
-    <Target Name="MovePlugins" AfterTargets="Publish">
-        <ItemGroup>
-            <PluginAssemblies Include="$(CustomOutputDir)$(AssemblyName).dll" />
-        </ItemGroup>
-
-        <MakeDir Directories="$(CustomOutputDir)plugins\" />
-
-        <Copy SourceFiles="@(PluginAssemblies)" DestinationFolder="$(CustomOutputDir)plugins\" />
-        <Delete Files="@(PluginAssemblies)" />
-    </Target>
 
 </Project>

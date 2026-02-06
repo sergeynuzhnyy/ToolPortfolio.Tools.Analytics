@@ -7,7 +7,6 @@
              xmlns:c="clr-namespace:ToolPortfolio.Presentation.Avalonia.Components;assembly=ToolPortfolio.Presentation.Avalonia"
              xmlns:viewModels="clr-namespace:ToolPortfolio.Tool.UI.AsfStrats.ViewModels"
              mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="300"
-             IsEnabled="{Binding !IsBusy}"
              Classes="m-2">
 
     <UserControl.Styles>
@@ -52,6 +51,14 @@
                               ToolFileInfo="{Binding OpusToolFile}"
                               Command="{Binding SelectOpusFileCommand}" />
             
+            <c:ToolFilePicker Classes="m-2"
+                              Title="Clarifii report"
+                              Watermark="Clarifii report excel file"
+                              ButtonText="Select"
+                              VisiblePasswordBlock="True"
+                              ToolFileInfo="{Binding ClarifiiToolFile}"
+                              Command="{Binding SelectClarifiiFileCommand}" />
+
             <c:ToolFolderPicker Classes="m-2"
                                 Title="Folder result" 
                                 Watermark="Folder to save result" 

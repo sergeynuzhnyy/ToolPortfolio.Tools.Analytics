@@ -145,7 +145,8 @@ internal class LoanStrats : IEquatable<LoanStrats>
         LoanBp? loanBp,
         LoanMaxwellValuation? loanMaxwellValuation, 
         LoanMissionValuation? loanMissionValuation, 
-        LoanOpusValuation? loanOpusValuation)
+        LoanOpusValuation? loanOpusValuation, 
+        LoanClarifiiValuation? loanClarifiiValuation)
     {
         LoanId = loanAsf.LoanId;
 
@@ -214,6 +215,7 @@ internal class LoanStrats : IEquatable<LoanStrats>
         ValueForLtv = loanMaxwellValuation?.ValueForLtv
                       ?? loanMissionValuation?.ValueForLtv
                       ?? loanOpusValuation?.ValueForLtv
+                      ?? loanClarifiiValuation?.ValueForLtv
                       ?? throw new Exception("Value for LTV is missing.");
     }
     

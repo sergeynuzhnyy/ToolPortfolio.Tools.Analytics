@@ -13,8 +13,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\..\..\ToolPortfolio.Avalonia\src\ToolPortfolio.Infrastructure\ToolPortfolio.Infrastructure.csproj" />
-      <ProjectReference Include="..\ToolPortfolio.Tool.CombinedTape\ToolPortfolio.Tool.CombinedTape.csproj" />
+        <PackageReference Include="Dapper" Version="2.1.66"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ToolPortfolio.Tool.CombinedTape\ToolPortfolio.Tool.CombinedTape.csproj" />
     </ItemGroup>
 
 </Project>
