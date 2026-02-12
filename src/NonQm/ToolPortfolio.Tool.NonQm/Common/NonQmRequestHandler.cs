@@ -32,6 +32,7 @@ public partial class NonQmRequestHandler : IRequestHandler<NonQmRequest>
     private HashSet<string> _spMsa = null!;
     private HashSet<string> _propertyClasses = null!;
     private HashSet<string> _currentWarehouseBanks = null!;
+    private HashSet<string> _originators = null!;
 
     public NonQmRequestHandler(
         IFileHelperService fileHelperService,
@@ -82,6 +83,7 @@ public partial class NonQmRequestHandler : IRequestHandler<NonQmRequest>
         _spMsa = [];
         _propertyClasses = [];
         _currentWarehouseBanks = [];
+        _originators = [];
         
         var dateReport = request.DateReport ?? DateTime.Now;
         Dictionary<string, LoanReport> loansReport;
@@ -273,19 +275,21 @@ public partial class NonQmRequestHandler : IRequestHandler<NonQmRequest>
         _spMsa = loansPortfolio.Select(loan => loan.SpMsa).Distinct().ToHashSet();
         _propertyClasses = loansPortfolio.Select(loan => loan.PropertyClass).Distinct().ToHashSet();
         _currentWarehouseBanks = loansPortfolio.Select(loan => loan.CurrentWarehouseBank).Distinct().ToHashSet();
+        _originators = loansPortfolio.Select(loan => loan.Originator).Distinct().ToHashSet();
 
         Log("Generate tables");
         request.ProgressStatus?.Report("Generate tables...");
         var tables = GetSelectors().Select(selector =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-        
+
             return GetTable(loansPortfolio, selector);
         }).ToArray();
-        
+
         Log("Create Workbook");
         request.ProgressStatus?.Report("Create Workbook...");
-        CreateNewWorkbook(loansPortfolio, tables, request.ResultToolFolder.FolderPath, dateReport, cancellationToken);
+        CreateNewWorkbook(loansPortfolio, tables, request.ResultToolFolder.FolderPath, dateReport,
+            cancellationToken);
         
         sw.Stop();
         Log($"Done in {sw.Elapsed.TotalSeconds:F1} seconds");

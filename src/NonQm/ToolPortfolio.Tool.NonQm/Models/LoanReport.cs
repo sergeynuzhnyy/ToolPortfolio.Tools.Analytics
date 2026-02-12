@@ -111,6 +111,9 @@ public class LoanReport
     [ToolField(Header = "Loan Profile")]
     public string? LoanProfile { get; set; }
     
+    [ToolField(Header = "Originator")]
+    public string? Originator { get; set; }
+    
 #pragma warning disable  CS8618
 
     #endregion

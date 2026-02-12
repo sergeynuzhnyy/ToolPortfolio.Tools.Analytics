@@ -32,6 +32,7 @@ public class LoanNonQm
     public string PropertyClass { get; set; }
     public string CurrentWarehouseBank { get; set; }
     public string LoanProfile { get; set; }
+    public string Originator { get; set; }
     
     public string Msa { get; set; }
     public int DqStatus { get; set; }
@@ -79,6 +80,7 @@ public class LoanNonQm
         PropertyClass = loanReport.PropertyClass ?? "Not Applicable";
         CurrentWarehouseBank = loanReport.CurrentWarehouseBank ?? "Not Applicable";
         LoanProfile = loanReport.LoanProfile ?? "Not Applicable";
+        Originator = loanReport.Originator ?? "Not Applicable";
         
         Msa = Geomap.GetMsaFromZip(geomaps, PostalCode) ?? "Not Applicable";
         DqStatus = DueDate is null

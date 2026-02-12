@@ -34,18 +34,18 @@ public class ExcelComparerRepository : IExcelComparerRepository
             await using var connection = await _dbContext.GetOpenConnectionAsync(null, ct).ConfigureAwait(false);
             const string query = "SELECT template.Id " +
                                  "     , template.Name " +
-                                 "     , '' AS worksheetSplit " +
+                                 "     , worksheet.Id AS worksheetSplit " +
                                  "     , worksheet.Id " +
                                  "     , worksheet.Name " +
                                  "     , worksheet.IgnoreWorksheet " +
                                  "     , worksheet.CompareData " +
                                  "     , worksheet.HasSecondaryHeader " +
                                  "     , worksheet.ComparerWorksheetName " +
-                                 "     , '' AS headerSplit " +
+                                 "     , NULL AS headerSplit " +
                                  "     , header.Id " +
                                  "     , header.Header " +
                                  "     , header.SecondaryHeader " +
-                                 "     , '' AS renamedHeaderSplit " +
+                                 "     , NULL AS renamedHeaderSplit " +
                                  "     , renamedHeader.Id " +
                                  "     , renamedHeader.Header " +
                                  "     , renamedHeader.SecondaryHeader " +
@@ -87,13 +87,18 @@ public class ExcelComparerRepository : IExcelComparerRepository
                             Headers = groupByWorksheet
                                 .Where(itemByHeader => itemByHeader.Header is not null)
                                 .GroupBy(itemByHeader => itemByHeader.Header!.Id)
-                                .Select(groupByHeader => new ExcelHeaderDto
+                                .Select(groupByHeader =>
                                 {
-                                    Header = groupByHeader.First().Header!.Header,
-                                    SecondaryHeader = groupByHeader.First().Header!.SecondaryHeader,
-                                    RenamedHeader = groupByHeader.First().RenamedHeader is not null
-                                        ? new ExcelHeaderDto(groupByHeader.First().RenamedHeader!)
-                                        : null
+                                    var hasRenamedHeader = !string.IsNullOrWhiteSpace(groupByHeader.First().RenamedHeader?.Header);
+                                    var header = new ExcelHeaderDto
+                                    {
+                                        Header = groupByHeader.First().Header!.Header,
+                                        SecondaryHeader = groupByHeader.First().Header!.SecondaryHeader,
+                                        RenamedHeader = hasRenamedHeader
+                                            ? new ExcelHeaderDto(groupByHeader.First().RenamedHeader!)
+                                            : null
+                                    };
+                                    return header;
                                 })
                                 .ToList()
                         }).ToList()
@@ -118,7 +123,7 @@ public class ExcelComparerRepository : IExcelComparerRepository
         try
         {
             await using var connection = await _dbContext.GetOpenConnectionAsync(null, ct).ConfigureAwait(false);
-            await using var insertTransaction = connection.BeginTransaction();
+            await using var insertTransaction = await connection.BeginTransactionAsync(ct);
 
             const string queryTemplates =
                 "INSERT OR IGNORE INTO EXCEL_COMPARER_TEMPLATE (Id, Name) VALUES (@Id, @Name);";
@@ -178,7 +183,7 @@ public class ExcelComparerRepository : IExcelComparerRepository
                 renamedHeaderItems,
                 transaction: transaction ?? insertTransaction);
             
-            insertTransaction.Commit();
+            await insertTransaction.CommitAsync(ct);
         }
         catch (Exception ex)
         {

@@ -55,6 +55,19 @@ public partial class NonQmRequestHandler
             { "60 days DQ", loan => loan.DqStatus is 2 },
             { "90+ days DQ", loan => loan.DqStatus is 3 },
         }),
+
+        
+        new("Originator (top 10)", true, AggregationType.Top10WithIncludeOther,
+            _originators
+                .Select(originator => new KeyValuePair<string, Func<LoanNonQm, bool>>
+                (
+                    originator[
+                        ..(originator.IndexOfAny('[', '(') == -1
+                            ? originator.Length
+                            : originator.IndexOfAny('[', '('))].Trim(),
+                    loan => loan.Originator.EqualsIgnoreCase(originator)
+                ))
+                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value)),
         
 
         new("Loan Product",new Dictionary<string, Func<LoanNonQm, bool>>
